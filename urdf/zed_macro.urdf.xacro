@@ -20,12 +20,37 @@
   <xacro:property name="M_PI"     value="3.1415926535897931" />
 
   <!--
+    Collision geometry for a camera body.
+      - x y z: mesh origin in the parent link
+      - use_box: if true use the mesh axis-aligned bounding box, else the mesh itself
+      - size: bounding box size "sx sy sz"
+      - center: bounding box center in mesh coordinates [cx, cy, cz]
+  -->
+  <xacro:macro name="zed_collision" params="model x y z use_box size center">
+    <collision>
+      <xacro:if value="${use_box}">
+        <origin xyz="${x + center[0]} ${y + center[1]} ${z + center[2]}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${size}"/>
+        </geometry>
+      </xacro:if>
+      <xacro:unless value="${use_box}">
+        <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://zed_description/meshes/${model}.stl"/>
+        </geometry>
+      </xacro:unless>
+    </collision>
+  </xacro:macro>
+
+  <!--
     Parameters:
       - name: the camera's name.  should match the parameter sent to the launch file for this camera
       - model: the type of camera, one of zed, zedm, zed2, zed2i, zedx, zedxm, virtual
       - enable_gnss: if true enable the URDF link
+      - collision_box: if true the collision geometry is the bounding box of the mesh, else the mesh
   -->
-  <xacro:macro name="zed_camera" params="name=zed model=zed enable_gnss=false custom_baseline=0 *gnss_origin">
+  <xacro:macro name="zed_camera" params="name=zed model=zed enable_gnss=false custom_baseline=0 collision_box=false *gnss_origin">
     <xacro:if value="${model == 'zed'}">
       <xacro:property name="baseline" value="0.12" />
       <xacro:property name="height" value="0.03" />
@@ -35,16 +60,20 @@
       <xacro:property name="optical_offset_x" value="-0.005" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0.8 0.8 0.8 1.0" />
+      <xacro:property name="coll_size" value="0.0318 0.1748 0.0300" />
+      <xacro:property name="coll_center" value="${[-0.0007, 0.0, 0.0]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedm'}">
       <xacro:property name="baseline" value="0.063" />
       <xacro:property name="height" value="0.0265" />
-      <xacro:property name="bottom_slope" value="0.0" /> 
+      <xacro:property name="bottom_slope" value="0.0" />
       <xacro:property name="screw_offset_x" value="0.0" />
       <xacro:property name="screw_offset_z" value="0.0" />
       <xacro:property name="optical_offset_x" value="0.0" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0 0 0 1.0" />
+      <xacro:property name="coll_size" value="0.0295 0.1253 0.0267" />
+      <xacro:property name="coll_center" value="${[0.0071, 0.0078, 0.0]}" />
     </xacro:if>
     <xacro:if value="${model == 'zed2'}">
       <xacro:property name="baseline" value="0.12" />
@@ -55,6 +84,8 @@
       <xacro:property name="optical_offset_x" value="-0.005" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0318 0.1748 0.0300" />
+      <xacro:property name="coll_center" value="${[-0.0007, 0.0, 0.0]}" />
     </xacro:if>
     <xacro:if value="${model == 'zed2i'}">
       <xacro:property name="baseline" value="0.12" />
@@ -65,6 +96,8 @@
       <xacro:property name="optical_offset_x" value="-0.005" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0432 0.1753 0.0303" />
+      <xacro:property name="coll_center" value="${[0.0036, 0.0, 0.0002]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedx'}">
       <xacro:property name="baseline" value="0.12" />
@@ -75,6 +108,8 @@
       <xacro:property name="optical_offset_x" value="-0.005" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0475 0.1636 0.0319" />
+      <xacro:property name="coll_center" value="${[-0.0082, 0.0, 0.0159]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedxhdr'}">
       <xacro:property name="baseline" value="0.12" />
@@ -85,6 +120,8 @@
       <xacro:property name="optical_offset_x" value="-0.005" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0480 0.1636 0.0319" />
+      <xacro:property name="coll_center" value="${[-0.0085, 0.0, 0.0159]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedxm'}">
       <xacro:property name="baseline" value="0.05" />
@@ -95,6 +132,8 @@
       <xacro:property name="optical_offset_x" value="0.01" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0475 0.0936 0.0319" />
+      <xacro:property name="coll_center" value="${[-0.0082, 0.0, 0.0159]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedxnano'}">
       <xacro:property name="baseline" value="0.018" />
@@ -105,6 +144,8 @@
       <xacro:property name="optical_offset_x" value="-0.0035" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0446 0.0420 0.0306" />
+      <xacro:property name="coll_center" value="${[-0.0090, 0.0, 0.0153]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedxhdrmini'}">
       <xacro:property name="baseline" value="0.05" />
@@ -115,6 +156,8 @@
       <xacro:property name="optical_offset_x" value="-0.005" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0480 0.0936 0.0319" />
+      <xacro:property name="coll_center" value="${[-0.0085, 0.0, 0.0159]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedxhdrmax'}">
       <xacro:property name="baseline" value="0.170" />
@@ -125,6 +168,8 @@
       <xacro:property name="optical_offset_x" value="-0.005" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0478 0.2196 0.0319" />
+      <xacro:property name="coll_center" value="${[-0.0085, 0.0, 0.0159]}" />
     </xacro:if>
     <xacro:if value="${model == 'virtual'}">
       <xacro:property name="baseline" value="${custom_baseline}" />
@@ -135,6 +180,8 @@
       <xacro:property name="optical_offset_x" value="0.0" />
       <xacro:property name="mono" value="false" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0524 0.0311 0.0310" />
+      <xacro:property name="coll_center" value="${[0.0041, 0.0, 0.0155]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedxonegs'}">
       <xacro:property name="baseline" value="0.0" />
@@ -145,6 +192,8 @@
       <xacro:property name="optical_offset_x" value="-0.005" />
       <xacro:property name="mono" value="true" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0524 0.0311 0.0310" />
+      <xacro:property name="coll_center" value="${[0.0041, 0.0, 0.0155]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedxones'}">
       <xacro:property name="baseline" value="0.0" />
@@ -155,6 +204,8 @@
       <xacro:property name="optical_offset_x" value="0.0" />
       <xacro:property name="mono" value="true" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0523 0.0251 0.0251" />
+      <xacro:property name="coll_center" value="${[-0.0008, 0.0, 0.0125]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedxone4k'}">
       <xacro:property name="baseline" value="0.0" />
@@ -165,6 +216,8 @@
       <xacro:property name="optical_offset_x" value="0.0" />
       <xacro:property name="mono" value="true" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0582 0.0311 0.0310" />
+      <xacro:property name="coll_center" value="${[0.0069, 0.0, 0.0155]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedxonehdr'}">
       <xacro:property name="baseline" value="0.0" />
@@ -175,6 +228,8 @@
       <xacro:property name="optical_offset_x" value="0.0" />
       <xacro:property name="mono" value="true" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0528 0.0251 0.0251" />
+      <xacro:property name="coll_center" value="${[0.0063, 0.0, 0.0125]}" />
     </xacro:if>
     <xacro:if value="${model == 'zedxonecore'}">
       <xacro:property name="baseline" value="0.0" />
@@ -185,11 +240,13 @@
       <xacro:property name="optical_offset_x" value="0.00086" />
       <xacro:property name="mono" value="true" />
       <xacro:property name="mat" value="0.25 0.25 0.25 1.0" />
+      <xacro:property name="coll_size" value="0.0346 0.0271 0.0271" />
+      <xacro:property name="coll_center" value="${[0.0076, 0.0, 0.0135]}" />
     </xacro:if>
 
     <!-- Camera mounting point (the threaded screw hole in the bottom) -->
     <link name="${name}_camera_link" />
-    
+
     <!-- Camera Center -->
     <link name="${name}_camera_center">
       <xacro:unless value="${model == 'virtual'}">
@@ -202,12 +259,8 @@
             <color rgba="${mat}"/>
           </material>
         </visual>
-        <collision>
-          <origin xyz="${screw_offset_x} 0 ${screw_offset_z}" rpy="0 0 0"/>
-          <geometry>
-            <mesh filename="package://zed_description/meshes/${model}.stl"/>
-          </geometry>
-        </collision>
+        <xacro:zed_collision model="${model}" x="${screw_offset_x}" y="0" z="${screw_offset_z}"
+                             use_box="${collision_box}" size="${coll_size}" center="${coll_center}"/>
       </xacro:unless>
     </link>
     <joint name="${name}_camera_center_joint" type="fixed">
@@ -229,12 +282,8 @@
               <color rgba="${mat}"/>
             </material>
           </visual>
-          <collision>
-            <origin xyz="0 0 0" rpy="0 0 0"/>
-            <geometry>
-              <mesh filename="package://zed_description/meshes/${model}.stl"/>
-            </geometry>
-          </collision>
+          <xacro:zed_collision model="${model}" x="0" y="0" z="0"
+                               use_box="${collision_box}" size="${coll_size}" center="${coll_center}"/>
         </xacro:if>
       </link>
       <joint name="${name}_left_camera_joint" type="fixed">
@@ -262,12 +311,8 @@
               <color rgba="${mat}"/>
             </material>
           </visual>
-          <collision>
-            <origin xyz="0 0 0" rpy="0 0 0"/>
-            <geometry>
-              <mesh filename="package://zed_description/meshes/${model}.stl"/>
-            </geometry>
-          </collision>
+          <xacro:zed_collision model="${model}" x="0" y="0" z="0"
+                               use_box="${collision_box}" size="${coll_size}" center="${coll_center}"/>
         </xacro:if>
       </link>
       <joint name="${name}_right_camera_joint" type="fixed">
@@ -312,7 +357,7 @@
           <child link="${name}_temp_right_link"/>
           <origin xyz="0 0 0" rpy="0 0 0" />
         </joint>
-      </xacro:if>      
+      </xacro:if>
     </xacro:unless>
 
     <xacro:if value="${mono}">
